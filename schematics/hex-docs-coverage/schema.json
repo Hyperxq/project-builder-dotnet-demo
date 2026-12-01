@@ -1,0 +1,4 @@
+{
+  "properties": {},
+  "description": "Evaluation: every driven port, use case and driving-adapter route documented in docs/<context>/domain-model.md must exist in code. Reports an error on the documenting table row for a missing port interface (src/<Context>.Application/Ports/I<Port>.cs), use case (src/<Context>.Application/<UseCase>.cs) or endpoint (src/Bank.Api/<Context>/<UseCase>Endpoint.cs), with the generator that closes it as the fix. Reads no input beyond the include/exclude scope."
+}

@@ -1,0 +1,4 @@
+{
+  "properties": {},
+  "description": "Evaluation: a Domain project must not depend on the outer layers. Reports an error for every ProjectReference of a src/*.Domain/*.csproj to an Application, Infrastructure or Bank.Api project, and for every `using` in a src/*.Domain/**/*.cs file of an Application, Infrastructure or Bank.Api namespace. Reads no input beyond the include/exclude scope."
+}

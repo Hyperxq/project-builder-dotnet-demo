@@ -9,6 +9,14 @@
       "hex-driven-port": {
         "path": "./schematics/hex-driven-port"
       },
+      "hex-docs-coverage": {
+        "path": "./schematics/hex-docs-coverage",
+        "role": "evaluation"
+      },
+      "hex-domain-isolation": {
+        "path": "./schematics/hex-domain-isolation",
+        "role": "evaluation"
+      },
       "hex-endpoint": {
         "path": "./schematics/hex-endpoint"
       },
