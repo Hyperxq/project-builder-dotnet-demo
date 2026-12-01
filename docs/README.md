@@ -14,7 +14,7 @@ Hexagonal (ports and adapters), one .NET project per layer per context, so the c
 ```text
 src/Bank.Api                      driving adapters: HTTP endpoints, composition root
 src/Bank.Kernel                   shared kernel: DomainError only
-src/<Context>.Application         use cases, each behind its driving port I<UseCase>; driven ports I<Port>
+src/<Context>.Application         use cases; driven ports I<Port>
 src/<Context>.Domain              aggregates, value objects, business rules, errors
 src/<Context>.Infrastructure      driven adapters, AddInfrastructure() registration
 ```

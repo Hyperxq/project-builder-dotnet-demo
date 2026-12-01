@@ -7,12 +7,7 @@ public sealed record OpenAccountCommand(string HolderName);
 
 public sealed record OpenAccountResult(Guid AccountId, string HolderName, decimal Balance);
 
-public interface IOpenAccount
-{
-    Task<OpenAccountResult> Handle(OpenAccountCommand command);
-}
-
-public sealed class OpenAccount(IAccounts accounts) : IOpenAccount
+public sealed class OpenAccount(IAccounts accounts)
 {
     public async Task<OpenAccountResult> Handle(OpenAccountCommand command)
     {

@@ -19,7 +19,7 @@ const run = (name: string, seed: Record<string, string>) =>
   runFactoryForTest(factory, { context: "Transfers", name }, { packageDir: import.meta.dir, seed });
 
 describe("hex-use-case", () => {
-  test("writes the command, result, driving port and handler with its driven ports", async () => {
+  test("writes the command, result and handler with its driven ports", async () => {
     const { error, tree } = await run("TransferMoney", await prepared("AccountsGateway", "TransferLog"));
     expect(error).toBeUndefined();
     expect(tree.get("src/Transfers.Application/TransferMoney.cs")).toBe(`using Transfers.Application.Ports;
@@ -30,23 +30,18 @@ public sealed record TransferMoneyCommand(Guid FromAccountId, Guid ToAccountId, 
 
 public sealed record TransferMoneyResult(Guid TransferId);
 
-public interface ITransferMoney
-{
-    Task<TransferMoneyResult> Handle(TransferMoneyCommand command);
-}
-
-public sealed class TransferMoney(IAccountsGateway accountsGateway, ITransferLog transferLog) : ITransferMoney
+public sealed class TransferMoney(IAccountsGateway accountsGateway, ITransferLog transferLog)
 {
     public Task<TransferMoneyResult> Handle(TransferMoneyCommand command) => throw new NotImplementedException();
 }
 `);
   });
 
-  test("registers the use case behind its driving port", async () => {
+  test("registers the use case class itself", async () => {
     const { tree } = await run("TransferMoney", await prepared("AccountsGateway", "TransferLog"));
     const registration = tree.get("src/Transfers.Infrastructure/TransfersServiceCollectionExtensions.cs")!;
     expect(registration).toContain("using Transfers.Application;");
-    expect(registration).toContain("services.AddScoped<ITransferMoney, TransferMoney>();\n        return services;");
+    expect(registration).toContain("services.AddScoped<TransferMoney>();\n        return services;");
   });
 
   test("refuses a use case whose driven port does not exist yet", async () => {
@@ -66,7 +61,7 @@ public sealed class TransferMoney(IAccountsGateway accountsGateway, ITransferLog
     expect(second.error).toBeUndefined();
     expect([...second.tree.keys()]).toEqual(["src/Transfers.Application/TransferMoney.cs"]);
     expect(second.tree.get("src/Transfers.Application/TransferMoney.cs")).toContain(
-      "public sealed class TransferMoney(IAccountsGateway accountsGateway, ITransferLog transferLog) : ITransferMoney",
+      "public sealed class TransferMoney(IAccountsGateway accountsGateway, ITransferLog transferLog)",
     );
   });
 

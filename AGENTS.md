@@ -100,7 +100,7 @@ Before hand-writing any of the shapes below, run its schematic. If the docs do n
 | --- | --- | --- |
 | start a new bounded context (new projects, solution entries, `Add<Context>()`, endpoint group) | `hex-context` | a folder or class inside an existing context |
 | add a dependency a use case needs from outside it (storage, another context, an external service) | `hex-driven-port`, after its Driven ports row | a port that already exists: write its adapter body by hand |
-| add a business action (command, result, driving port, handler) | `hex-use-case`, after its Use cases row | changing what an existing handler does |
+| add a business action (command, result, handler) | `hex-use-case`, after its Use cases row | changing what an existing handler does |
 | give an existing use case a new driven port | add the port to its Use cases row, then `hex-use-case` again: it adds only the missing constructor parameters | removing a port: edit by hand |
 | expose a use case over HTTP | `hex-endpoint`, after its Driving adapters row | a use case only another context calls (like Accounts' `MoveMoney`): it gets no route |
 
@@ -142,5 +142,3 @@ Generated handlers and adapters throw `NotImplementedException`: write the domai
 | Run the schematic tests | `bun test schematics` (needs the `tsconfig.json` above) |
 | Regenerate types after editing a `schema.json` | `node "$BUILDER_SDK_ROOT/dist/bin/pbuilder-codegen.js" --project .` |
 | Scaffold a new schematic in `default` | `BUILDER_MANIFEST=$PWD builder new schematic <name>` |
-
-Every use case still has a driving-port interface `I<UseCase>`: SDK 0.17.0's `aspnet.addService` could only write `Add<Lifetime><Service, Impl>()`. Since 0.23.0 it also writes `Add<Lifetime><Service>()`.

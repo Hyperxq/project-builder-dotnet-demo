@@ -8,7 +8,7 @@ public static class TransferMoneyEndpoint
 
     public static RouteGroupBuilder MapTransferMoney(this RouteGroupBuilder group)
     {
-        group.MapPost("/", async (Request request, ITransferMoney useCase) =>
+        group.MapPost("/", async (Request request, TransferMoney useCase) =>
                 TypedResults.Created((string?)null, await useCase.Handle(new TransferMoneyCommand(request.FromAccountId, request.ToAccountId, request.Amount))))
             .WithName(nameof(TransferMoney))
             .WithSummary("Transfer money")

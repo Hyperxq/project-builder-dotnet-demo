@@ -42,7 +42,7 @@ public static class TransferMoneyEndpoint
 
     public static RouteGroupBuilder MapTransferMoney(this RouteGroupBuilder group)
     {
-        group.MapPost("/", async (Request request, ITransferMoney useCase) =>
+        group.MapPost("/", async (Request request, TransferMoney useCase) =>
                 TypedResults.Created((string?)null, await useCase.Handle(new TransferMoneyCommand(request.FromAccountId, request.ToAccountId, request.Amount))))
             .WithName(nameof(TransferMoney))
             .WithSummary("Transfer money")
@@ -58,7 +58,7 @@ public static class TransferMoneyEndpoint
   test("a GET takes its command from the route and has no request body", async () => {
     const endpoint = (await run("Transfers", "GetTransfer", await transfers())).tree.get("src/Bank.Api/Transfers/GetTransferEndpoint.cs")!;
     expect(endpoint).not.toContain("record Request");
-    expect(endpoint).toContain(`group.MapGet("/{transferId}", async (Guid transferId, IGetTransfer useCase) =>
+    expect(endpoint).toContain(`group.MapGet("/{transferId}", async (Guid transferId, GetTransfer useCase) =>
                 TypedResults.Ok(await useCase.Handle(new GetTransferCommand(transferId))))`);
   });
 

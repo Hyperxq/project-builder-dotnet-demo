@@ -42,21 +42,12 @@ ${record(`${name}Command`, fields(command))}
 
 ${record(`${name}Result`, fields(result))}
 
-public interface I${name}
-{
-    Task<${name}Result> Handle(${name}Command command);
-}
-
-public sealed class ${name}${parameters ? `(${parameters})` : ""} : I${name}
+public sealed class ${name}${parameters ? `(${parameters})` : ""}
 {
     public Task<${name}Result> Handle(${name}Command command) => throw new NotImplementedException();
 }
 `,
   );
 
-  await aspnet.find(p.registration).addService("Scoped", `I${name}`, name, {
-    method: `Add${context}`,
-    serviceFrom: ns,
-    implementationFrom: ns,
-  });
+  await aspnet.find(p.registration).addService("Scoped", name, undefined, { method: `Add${context}`, serviceFrom: ns });
 };

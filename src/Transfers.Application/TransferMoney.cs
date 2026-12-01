@@ -7,12 +7,7 @@ public sealed record TransferMoneyCommand(Guid FromAccountId, Guid ToAccountId, 
 
 public sealed record TransferMoneyResult(Guid TransferId);
 
-public interface ITransferMoney
-{
-    Task<TransferMoneyResult> Handle(TransferMoneyCommand command);
-}
-
-public sealed class TransferMoney(IAccountsGateway accountsGateway, ITransferLog transferLog) : ITransferMoney
+public sealed class TransferMoney(IAccountsGateway accountsGateway, ITransferLog transferLog)
 {
     public async Task<TransferMoneyResult> Handle(TransferMoneyCommand command)
     {

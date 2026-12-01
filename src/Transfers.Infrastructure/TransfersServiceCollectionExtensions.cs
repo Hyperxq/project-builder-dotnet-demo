@@ -10,8 +10,8 @@ public static class TransfersServiceCollectionExtensions
     {
         services.AddScoped<IAccountsGateway, AccountsContextGateway>();
         services.AddSingleton<ITransferLog, InMemoryTransferLog>();
-        services.AddScoped<ITransferMoney, TransferMoney>();
-        services.AddScoped<IGetTransfer, GetTransfer>();
+        services.AddScoped<TransferMoney>();
+        services.AddScoped<GetTransfer>();
         return services;
     }
 }

@@ -7,12 +7,7 @@ public sealed record GetBalanceCommand(Guid AccountId);
 
 public sealed record GetBalanceResult(Guid AccountId, string HolderName, decimal Balance);
 
-public interface IGetBalance
-{
-    Task<GetBalanceResult> Handle(GetBalanceCommand command);
-}
-
-public sealed class GetBalance(IAccounts accounts) : IGetBalance
+public sealed class GetBalance(IAccounts accounts)
 {
     public async Task<GetBalanceResult> Handle(GetBalanceCommand command)
     {

@@ -59,7 +59,7 @@ export default async (input: Input) => {
   const lambdaParameters = [
     ...routeFields.map((f) => `${f.type} ${f.name}`),
     ...(bodyFields.length > 0 ? ["Request request"] : []),
-    `I${useCase} useCase`,
+    `${useCase} useCase`,
   ].join(", ");
   const commandArguments = commandFields.map((f) => (routeNames.includes(f.name) ? f.name : `request.${pascal(f.name)}`)).join(", ");
   const handled = `await useCase.Handle(new ${useCase}Command(${commandArguments}))`;

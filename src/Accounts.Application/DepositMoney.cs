@@ -7,12 +7,7 @@ public sealed record DepositMoneyCommand(Guid AccountId, decimal Amount);
 
 public sealed record DepositMoneyResult(Guid AccountId, decimal Balance);
 
-public interface IDepositMoney
-{
-    Task<DepositMoneyResult> Handle(DepositMoneyCommand command);
-}
-
-public sealed class DepositMoney(IAccounts accounts) : IDepositMoney
+public sealed class DepositMoney(IAccounts accounts)
 {
     public async Task<DepositMoneyResult> Handle(DepositMoneyCommand command)
     {

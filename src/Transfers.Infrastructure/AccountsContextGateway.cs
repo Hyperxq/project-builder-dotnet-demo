@@ -9,7 +9,7 @@ namespace Transfers.Infrastructure;
 /// Anti-corruption layer: reaches Accounts only through its published MoveMoney use case and
 /// answers Accounts' refusals with Transfers' own errors, by their published codes.
 /// </summary>
-public sealed class AccountsContextGateway(IMoveMoney moveMoney) : IAccountsGateway
+public sealed class AccountsContextGateway(MoveMoney moveMoney) : IAccountsGateway
 {
     public async Task Move(Guid fromAccountId, Guid toAccountId, decimal amount)
     {
