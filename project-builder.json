@@ -20,6 +20,9 @@
       "hex-endpoint": {
         "path": "./schematics/hex-endpoint"
       },
+      "hex-feature": {
+        "path": "./schematics/hex-feature"
+      },
       "hex-use-case": {
         "path": "./schematics/hex-use-case"
       }

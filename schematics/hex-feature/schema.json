@@ -1,0 +1,10 @@
+{
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Bounded context in PascalCase, documented first in docs/<context>/domain-model.md (e.g. Transfers)",
+      "required": true
+    }
+  },
+  "description": "A whole bounded context from its docs, in one run: invokes hex-context when the projects do not exist, then hex-driven-port for every row of Driven ports, hex-use-case for every row of Use cases and hex-endpoint for every row of Driving adapters in docs/<context>/domain-model.md, skipping the code that already exists. It then invokes the hex-docs-coverage and hex-domain-isolation evaluations and fails the whole run, writing nothing, if either reports an error."
+}
