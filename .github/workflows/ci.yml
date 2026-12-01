@@ -1,0 +1,67 @@
+name: ci
+
+on:
+  push:
+    branches: [feat/bank-hex-demo]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      BUILDER_VERSION: 0.20.1
+      SDK_VERSION: 0.23.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install the SDK globally, as AGENTS.md describes
+        run: |
+          bun add -g "@pbuilder/sdk@${SDK_VERSION}"
+          sdk="${BUN_INSTALL:-$HOME/.bun}/install/global/node_modules/@pbuilder/sdk"
+          echo "BUILDER_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          # bun test resolves @pbuilder/sdk through this file; it is gitignored because it holds absolute paths.
+          jq -n --arg sdk "$sdk" '{compilerOptions: {moduleResolution: "bundler", allowImportingTsExtensions: true, noEmit: true, paths: {
+            "@pbuilder/sdk/csharp": ["\($sdk)/dist/dialects/csharp/index.js"],
+            "@pbuilder/sdk/aspnet": ["\($sdk)/dist/dialects/aspnet/index.js"],
+            "@pbuilder/sdk/msbuild": ["\($sdk)/dist/dialects/msbuild/index.js"],
+            "@pbuilder/sdk/*": ["\($sdk)/dist/*/index.js"]}}}' > tsconfig.json
+
+      - name: Install builder
+        run: |
+          base="https://github.com/Project-Builder-Schematics/homebrew-tap/releases/download/v${BUILDER_VERSION}"
+          asset="pbuilder_${BUILDER_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL -O "$base/$asset" -O "$base/checksums.txt"
+          grep " ${asset}\$" checksums.txt | sha256sum -c -
+          tar -xzf "$asset" builder
+          sudo install builder /usr/local/bin/builder
+
+      - name: Schematic tests
+        run: bun test schematics
+
+      - name: Architecture checks (evaluation schematics)
+        run: |
+          set +e
+          BUILDER_MANIFEST="$PWD" builder validate --output=json > validate.json
+          code=$?
+          set -e
+          # Each finding becomes an annotation on the line it points at, with the command that fixes it.
+          jq -r '
+            .result.findings[]? |
+            (.fix // null) as $fix |
+            ($fix | if . then " Fix: builder execute \(.schematic)\((.inputs // {}) | to_entries | map(" --\(.key)=\(.value)") | join(""))" else "" end) as $hint |
+            "::\(if .severity == "error" then "error" else "warning" end) file=\(.path // ""),line=\(.range.start.line // 1),title=\(.rule)::\(.message)\($hint)"
+          ' validate.json
+          jq -r 'if .error then "::error title=validate could not run::\(.error.code): \(.error.runner_note // .error.message)" else empty end' validate.json
+          exit $code
+
+      - name: Acceptance tests
+        run: dotnet test
