@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/@pbuilder/sdk/schemas/project-builder.schema.json",
+  "version": "1",
   "collections": {
     "default": {
       "hex-context": {
@@ -16,7 +17,7 @@
       }
     }
   },
-  "dependencies": {},
+  "externals": {},
   "settings": {
     "autoInstall": true,
     "conflictPolicy": "child-wins",
@@ -29,5 +30,11 @@
     "enabled": true,
     "path": ".claude/skills/pbuilder/SKILL.md"
   },
-  "version": "1"
+  "glob": {
+    "exclude": [
+      ".git/**",
+      "**/bin/**",
+      "**/obj/**"
+    ]
+  }
 }

@@ -13,10 +13,14 @@ Every command below also accepts `--manifest <path>` (or the `BUILDER_MANIFEST` 
 A three-level ladder — bare, collection, schematic — each level's output teaching you the next command to run:
 
 1. **`builder info`** (bare) — lists every registered collection, and the concrete `builder info <collection>` command to descend into one.
-2. **`builder info <collection>`** — lists that collection's schematics: name, description, and the `builder info <collection>:<name>` command to descend further. Inline-mode entries are marked non-executable, no description.
+2. **`builder info <collection>`** — lists that collection's schematics: name, role, description, and the `builder info <collection>:<name>` command to descend further. Inline-mode entries are marked non-executable, no description.
 3. **`builder info <collection>:<schematic>`** — full input detail: type, required, default, enum, and label per property, plus the schematic's own description. This is the terminal read — no `schema.json` or `factory.ts` follow-up needed.
 
 Pass `--output=json` on any of the three forms for a single machine-parseable JSON object (no themed text mixed in) — the detail form's JSON carries everything an agent needs to invoke `builder execute` correctly, in one call.
+
+## Choose only generators
+
+Every schematic has a role: `generator`, `setup`, `teardown` or `evaluation` (the `role` field of `builder info <collection>`'s listing; a `collection.json` entry without a `role` is a `generator`). Pick only schematics whose role is `generator`. An `evaluation` schematic reads the workspace and reports findings; `setup` and `teardown` run only at their lifecycle moment. `builder execute` refuses all three, so never select one to generate code.
 
 ## Where schematics are registered
 
@@ -28,7 +32,7 @@ A schematic reaches you through one of **three registration shapes**:
 
 Every schematic is referenced as `<collection>:<name>` — for example `default:<name>` for anything registered under the `default` container.
 
-`project-builder.json`'s known top-level keys are `collections`, `dependencies`, `settings`, and `sdk` (`sdk.version` selects the SDK version floor; `sdk.root` names an external SDK root outside the workspace). Any other top-level key is unknown; unknown top-level keys are legal and preserved untouched by `builder init --force` — never treat one as an error.
+`project-builder.json`'s known top-level keys are `collections`, `externals`, `dialects`, `settings`, and `sdk` (`sdk.version` selects the SDK version floor; `sdk.root` names an external SDK root outside the workspace). Any other top-level key is unknown; unknown top-level keys are legal and preserved untouched by `builder init --force` — never treat one as an error.
 
 ## Fallback: reading files directly (pre-`info` binary, or absent from PATH)
 

@@ -78,7 +78,7 @@ Collisions fail closed: `create`/`rename`/`move`/`copy`/`copyIn` reject an exist
 
 ## Reading and mutating existing files
 
-`find(path).read()` returns `undefined` (absent), `''` (empty), or the content. Branch with strict `=== undefined` / `=== ''` — never `if (!content)`. There is no glob and no exists check — `read()` IS the existence check. To mutate: for TS/TSX prefer a dialect (below); on other file types use `find().read()` + string surgery + `replaceContent(path, next)`, and make it idempotent by checking before inserting.
+`find(path).read()` returns `undefined` (absent), `''` (empty), or the content. Branch with strict `=== undefined` / `=== ''` — never `if (!content)`. There is no exists check — `read()` IS the existence check. For many files, `await glob(pattern, { ignore })` resolves a handle for every file the pattern matches, ordered by path, or `[]` when none does: `*` matches within one segment, `**` any number of segments, `?` one character and `{a,b}` either alternative. There is no negation, so `ignore` patterns are the only way to leave files out. `glob` sees the run: a file created earlier is listed, one removed earlier is not. Every dialect has its own `glob`, which keeps the files of its extensions. Every `glob` also leaves out the files the `glob.exclude` patterns of the workspace's `project-builder.json` match (`builder init` writes `.git/**`, plus `node_modules/**` when the workspace has a `package.json`); `find` still reads them. To mutate: for TS/TSX prefer a dialect (below); on other file types use `find().read()` + string surgery + `replaceContent(path, next)`, and make it idempotent by checking before inserting.
 
 ## Dialects
 

@@ -89,13 +89,11 @@ public static class ${context}Endpoints
   );
   write(p.http, `@baseUrl = http://localhost:5069\n`);
 
-  // The solution has no project-reference op (it is a <Solution>, not a <Project>), so its entries are text edits.
-  await msbuild.find(SOLUTION).modify((doc) => {
-    const entries = ["Application", "Domain", "Infrastructure"]
-      .map((layer) => `    <Project Path="src/${context}.${layer}/${context}.${layer}.csproj" />`)
-      .join("\n");
-    doc.text = doc.text.replace('<Folder Name="/src/">\n', `<Folder Name="/src/">\n${entries}\n`);
-  });
+  await msbuild
+    .find(SOLUTION)
+    .addProject(`src/${context}.Application/${context}.Application.csproj`, { folder: "/src/" })
+    .addProject(`src/${context}.Domain/${context}.Domain.csproj`, { folder: "/src/" })
+    .addProject(`src/${context}.Infrastructure/${context}.Infrastructure.csproj`, { folder: "/src/" });
 
   await msbuild
     .find(API_PROJECT)

@@ -28,9 +28,9 @@ A .NET hexagonal (ports and adapters) bank, documented first: each bounded conte
 | Tool | Needed for | Install | Check |
 | --- | --- | --- | --- |
 | .NET 11 SDK | build, run, acceptance tests (`net11.0`) | https://dotnet.microsoft.com/download | `dotnet --list-sdks` lists `11.x` |
-| `builder` CLI v0.13.8 | running schematics | `brew install project-builder-schematics/tap/pbuilder` (macOS/Linux) | `builder --version` |
+| `builder` CLI v0.20.1 | running schematics | `brew install project-builder-schematics/tap/pbuilder` (macOS/Linux) | `builder --version` |
 | Bun | installing the SDK, schematic tests | https://bun.sh | `bun --version` |
-| `@pbuilder/sdk` 0.17.0, global | the engine every schematic imports | `bun add -g @pbuilder/sdk@0.17.0` | see below |
+| `@pbuilder/sdk` 0.23.0, global | the engine every schematic imports | `bun add -g @pbuilder/sdk@0.23.0` | see below |
 | Node.js >= 25.9 | type codegen (`schema.generated.ts`), `builder new schematic` | https://nodejs.org | `node --version` |
 
 Windows: the CLI ships Windows builds since v0.13.0, but `builder execute` is not verified there. Use WSL2.
@@ -43,7 +43,7 @@ The repo has no `package.json` and no `node_modules`: the SDK is never installed
 
    ```sh
    export BUILDER_SDK_ROOT="${BUN_INSTALL:-$HOME/.bun}/install/global/node_modules/@pbuilder/sdk"
-   jq -r .version "$BUILDER_SDK_ROOT/package.json"   # 0.17.0
+   jq -r .version "$BUILDER_SDK_ROOT/package.json"   # 0.23.0
    ```
 
    Put the export in your shell profile. If `jq` prints nothing, the SDK lives elsewhere: find the directory `bun add -g` used and substitute it.
@@ -143,4 +143,4 @@ Generated handlers and adapters throw `NotImplementedException`: write the domai
 | Regenerate types after editing a `schema.json` | `node "$BUILDER_SDK_ROOT/dist/bin/pbuilder-codegen.js" --project .` |
 | Scaffold a new schematic in `default` | `BUILDER_MANIFEST=$PWD builder new schematic <name>` |
 
-Known SDK 0.17.0 gaps, already worked around: the `msbuild` dialect's `addProjectReference` rejects `.slnx`, so `hex-context` edits `Bank.slnx` with `.modify()`; the `aspnet` dialect's `addService` only writes `Add<Lifetime><Service, Impl>()`, which is why every use case has a driving-port interface `I<UseCase>`.
+Every use case still has a driving-port interface `I<UseCase>`: SDK 0.17.0's `aspnet.addService` could only write `Add<Lifetime><Service, Impl>()`. Since 0.23.0 it also writes `Add<Lifetime><Service>()`.

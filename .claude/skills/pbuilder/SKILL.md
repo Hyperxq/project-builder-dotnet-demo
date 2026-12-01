@@ -19,11 +19,11 @@ If no row matches, you do not need this skill.
 
 ## Guardrails — read before running anything
 
-Five commands work today: `builder init`, `builder new schematic <name>`,
+Six commands work today: `builder init`, `builder new schematic <name>`,
 `builder new collection <name>`, `builder execute <collection>:<schematic>
---<input>=<value>`, `builder info [<collection>[:<schematic>]]`. Everything
-else in `--help` (`add`, `sync`, `validate`, `remove`, `skill update`) is a
-stub that exits not-implemented.
+--<input>=<value>`, `builder info [<collection>[:<schematic>]]`, and `builder
+validate <collection>:<schematic>`, which Dry-Runs a generator and exits 6 on drift.
+Everything else in `--help` (`add`, `sync`, `remove`, `skill update`) is a stub that exits not-implemented.
 Run `builder execute` STANDALONE, one per shell call — never in a for-loop,
 pipe or `&&` chain, or the native engine dies with a system fault. `--dry-run`
 prints the plan and writes nothing; without it, every execute writes for real.
@@ -31,4 +31,4 @@ prints the plan and writes nothing; without it, every execute writes for real.
 These four files are written by `builder init` — do not hand-edit them; put
 project-specific guidance in AGENTS.md instead. `builder init --force`
 re-applies them and upgrades `project-builder.json` in place, preserving
-registered collections, dependencies and settings.
+registered collections, externals and settings.
