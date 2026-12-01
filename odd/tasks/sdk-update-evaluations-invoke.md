@@ -17,12 +17,12 @@ Branch: feat/sdk-0.23-update (from feat/bank-hex-demo). Delivery: local work-uni
 
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
-| T1 | S1, S2 | inline | pending | |
-| T2 | S3 | delegated (context backstop) | pending | |
-| T3 | S4 | delegated (context backstop) | pending | |
-| T4 | S5 | delegated (context backstop) | pending | |
-| T5 | S6 | inline | pending | |
-| T6 | S7 | inline | pending | |
+| T1 | S1, S2 | inline | done — 29/29 bun tests | b999ca4 |
+| T2 | S3 | delegated (context backstop) | done — 39/39 bun, 42/42 dotnet; real-engine run matches (T6) | 4767b72 |
+| T3 | S4 | delegated (context backstop) | done — validate exit 0 clean, 5 planted findings exit 6 | 7f4b904 |
+| T4 | S5 | delegated (context backstop) | done — 44/44 bun; hex-feature tree == seven executes; guard rail writes nothing | 5957d46 |
+| T5 | S6 | inline | done locally — not yet run on GitHub (needs a push) | eee15e9 |
+| T6 | S7 | inline | done — demo-v2-start 32 pass → hex-feature → validate 0 findings → RED 10 fail → GREEN 42 pass | this commit |
 
 ## Log
 
@@ -30,3 +30,5 @@ Branch: feat/sdk-0.23-update (from feat/bank-hex-demo). Delivery: local work-uni
 - L2 (2026-12-01, user): selected all four new features: "Hex evaluations (Recommended), CI with validate, Composite with invoke, Drop the I<UseCase> interfaces".
 - L3 (2026-12-01): baseline and invoke spike recorded in S1 and S5. SDK 0.23.0 `aspnet.addService` writes `Add<lifetime><service>()` when `implementation` is left out; `msbuild` has `addProject` for `.slnx`.
 - L4: route evidence: T2-T4 delegated because the parent session is past the long-session backstop; T1, T5, T6 stay inline (small, or need the parent's git and publishing context).
+- L5 (2026-12-01): T6 rehearsal on builder v0.20.1 + sdk 0.23.0 in worktree demo-v2: start (83b15cc, tag demo-v2-start) 32 passed and `validate` exit 6 with six docs-coverage findings; `hex-feature --context=Transfers` 14 create, 3 modify (137b52d, tag demo-v2-generated, 191 lines in 16 src files), validate exit 0; RED 10 failed / 32 passed; GREEN 42 passed (87790e6, tag demo-v2-done, 113 hand-written lines in 8 src files). The demo-v2-done tree equals this branch after ordering Bank.slnx the way addProject writes it, which also confirms T2's generated Transfers code with the real engine. `bun test schematics` 44/44 also on sdk 0.23.1; AGENTS.md and CI now name 0.23.1.
+- L6: open items: CI not yet run on GitHub; tags demo-v2-* and the branch are local; the old public tag `demo-start` is left untouched. hex-docs-coverage tests pin docs line numbers (56, 57, 64, 71), so editing docs/transfers/domain-model.md breaks them. With builder v0.20.x the runner's cwd is a scratch dir (intended, R-1); the evaluations resolve the workspace from import.meta.dir until sdk#305 gives handles their path.

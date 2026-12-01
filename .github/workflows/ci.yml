@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BUILDER_VERSION: 0.20.1
-      SDK_VERSION: 0.23.0
+      SDK_VERSION: 0.23.1
     steps:
       - uses: actions/checkout@v4
 

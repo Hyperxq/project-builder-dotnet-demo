@@ -30,7 +30,7 @@ A .NET hexagonal (ports and adapters) bank, documented first: each bounded conte
 | .NET 11 SDK | build, run, acceptance tests (`net11.0`) | https://dotnet.microsoft.com/download | `dotnet --list-sdks` lists `11.x` |
 | `builder` CLI v0.20.1 | running schematics | `brew install project-builder-schematics/tap/pbuilder` (macOS/Linux) | `builder --version` |
 | Bun | installing the SDK, schematic tests | https://bun.sh | `bun --version` |
-| `@pbuilder/sdk` 0.23.0, global | the engine every schematic imports | `bun add -g @pbuilder/sdk@0.23.0` | see below |
+| `@pbuilder/sdk` 0.23.1, global | the engine every schematic imports | `bun add -g @pbuilder/sdk@0.23.1` | see below |
 | Node.js >= 25.9 | type codegen (`schema.generated.ts`), `builder new schematic` | https://nodejs.org | `node --version` |
 
 Windows: the CLI ships Windows builds since v0.13.0, but `builder execute` is not verified there. Use WSL2.
@@ -43,7 +43,7 @@ The repo has no `package.json` and no `node_modules`: the SDK is never installed
 
    ```sh
    export BUILDER_SDK_ROOT="${BUN_INSTALL:-$HOME/.bun}/install/global/node_modules/@pbuilder/sdk"
-   jq -r .version "$BUILDER_SDK_ROOT/package.json"   # 0.23.0
+   jq -r .version "$BUILDER_SDK_ROOT/package.json"   # 0.23.1
    ```
 
    Put the export in your shell profile. If `jq` prints nothing, the SDK lives elsewhere: find the directory `bun add -g` used and substitute it.
@@ -81,7 +81,7 @@ The repo has no `package.json` and no `node_modules`: the SDK is never installed
 
 ## Schematics
 
-All four live in this repo, in the `default` collection (`project-builder.json`), with shared helpers in `schematics/_hex/`. Each `schematics/<name>/schema.json` lists its inputs, all required:
+All seven live in this repo, in the `default` collection (`project-builder.json`), with shared helpers in `schematics/_hex/`. Each `schematics/<name>/schema.json` lists its inputs, all required:
 
 | Schematic | Inputs | Generates from |
 | --- | --- | --- |
@@ -89,6 +89,14 @@ All four live in this repo, in the `default` collection (`project-builder.json`)
 | `default:hex-driven-port` | `--context --port` | a row of **Driven ports** |
 | `default:hex-use-case` | `--context --name` | a row of **Use cases** |
 | `default:hex-endpoint` | `--context --use_case` | a row of **Driving adapters** |
+| `default:hex-feature` | `--context` | all three tables: invokes the four above for whatever is missing, then both evaluations, and writes nothing if they report an error |
+
+Two more are evaluation schematics: `builder validate` runs them, they read and never write.
+
+| Evaluation | Reports |
+| --- | --- |
+| `default:hex-docs-coverage` | each documented driven port, use case or route without its code, on the docs line, with the generator that closes it as `fix` |
+| `default:hex-domain-isolation` | a `.Domain` project that references, or a `.Domain` file that uses, an Application, Infrastructure or `Bank.Api` project or namespace |
 
 They parse the tables in `docs/<context>/domain-model.md`, so write the docs first and never rename a table column.
 
@@ -126,14 +134,14 @@ BUILDER_MANIFEST=$PWD builder execute default:hex-use-case --context=Transfers -
 - Add `--dry-run` (also before the positional) to print the plan and write nothing.
 - The first real run creates the symlink `node_modules/@pbuilder/sdk` (gitignored) and prints `warn_sdk_root_ambient`. Both are expected.
 
-Order for a new context `X` documented in `docs/x/domain-model.md`:
+For a new context `X` documented in `docs/x/domain-model.md`, one command does it all: `hex-feature --context=X`. It runs, in order:
 
 1. `hex-context --context=X`
 2. `hex-driven-port --context=X --port=<Port>` for each Driven ports row
 3. `hex-use-case --context=X --name=<UseCase>` for each Use cases row
 4. `hex-endpoint --context=X --use_case=<UseCase>` for each Driving adapters row
 
-Generated handlers and adapters throw `NotImplementedException`: write the domain rules and the adapter bodies by hand, until the feature's scenarios pass.
+Check the result with `BUILDER_MANIFEST=$PWD builder validate` (exit 0: aligned; exit 6: each finding names its file, line and, when a generator can close it, the command). Generated handlers and adapters throw `NotImplementedException`: write the domain rules and the adapter bodies by hand, until the feature's scenarios pass.
 
 ### Changing or adding schematics
 

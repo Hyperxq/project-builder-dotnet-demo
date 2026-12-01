@@ -54,6 +54,9 @@ The features in this folder are the acceptance suite: `tests/Bank.Acceptance` li
 | `hex-driven-port` | a row of **Driven ports** | the port interface, the adapter named in *Adapter today* as a stub whose methods are written by hand, and its registration (singleton for an `InMemory…` adapter, scoped otherwise) |
 | `hex-use-case` | a row of **Use cases** | the command, the result and the handler with its driven ports injected, and its registration |
 | `hex-endpoint` | a row of **Driving adapters** | the endpoint with its request validation and OpenAPI metadata, its mapping and an `.http` request |
+| `hex-feature` | all three tables | everything above that is missing, through `invoke`, then checks it with the two evaluations |
+| `hex-docs-coverage` (evaluation) | all three tables | nothing: reports each documented item without code, with the generator that adds it |
+| `hex-domain-isolation` (evaluation) | the `.Domain` projects and files | nothing: reports any dependency on an outer layer |
 
 The tables keep a fixed set of columns because the schematics parse them. Add rows freely, but do not rename a column.
 
